@@ -5,7 +5,7 @@ import { UpdateHelloDto } from './dto/update-hello.dto';
 @Injectable()
 export class HelloService {
   create(createHelloDto: CreateHelloDto) {
-    return 'This action adds a new hello';
+    return `This action adds a new hello: ${JSON.stringify(createHelloDto)}`;
   }
 
   findAll() {
@@ -17,7 +17,7 @@ export class HelloService {
   }
 
   update(id: number, updateHelloDto: UpdateHelloDto) {
-    return `This action updates a #${id} hello`;
+    return `This action updates a #${id} hello: ${JSON.stringify(updateHelloDto)}`;
   }
 
   remove(id: number) {
