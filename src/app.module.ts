@@ -8,6 +8,7 @@ import {
 import * as path from 'path';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { HelloModule } from './hello/hello.module';
 
 @Module({
   imports: [
@@ -23,6 +24,7 @@ import { AppService } from './app.service';
         AcceptLanguageResolver,
       ],
     }),
+    HelloModule,
   ],
   controllers: [AppController],
   providers: [AppService],
