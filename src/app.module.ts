@@ -8,9 +8,9 @@ import {
   QueryResolver,
 } from 'nestjs-i18n';
 import * as path from 'path';
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
 import { dataSourceOptions } from './database/data-source';
+import { RedisModule } from './redis/redis.module';
+import { UsersModule } from './users/users.module';
 
 @Module({
   imports: [
@@ -18,6 +18,8 @@ import { dataSourceOptions } from './database/data-source';
       isGlobal: true,
     }),
     TypeOrmModule.forRoot(dataSourceOptions),
+    RedisModule,
+    UsersModule,
     I18nModule.forRoot({
       fallbackLanguage: 'en',
       loaderOptions: {
@@ -31,7 +33,6 @@ import { dataSourceOptions } from './database/data-source';
       ],
     }),
   ],
-  controllers: [AppController],
-  providers: [AppService],
+
 })
-export class AppModule {}
+export class AppModule { }
