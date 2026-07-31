@@ -1,4 +1,6 @@
 import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
+import { TypeOrmModule } from '@nestjs/typeorm';
 import {
   AcceptLanguageResolver,
   HeaderResolver,
@@ -8,10 +10,14 @@ import {
 import * as path from 'path';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
-import { HelloModule } from './hello/hello.module';
+import { dataSourceOptions } from './database/data-source';
 
 @Module({
   imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+    }),
+    TypeOrmModule.forRoot(dataSourceOptions),
     I18nModule.forRoot({
       fallbackLanguage: 'en',
       loaderOptions: {
@@ -24,7 +30,6 @@ import { HelloModule } from './hello/hello.module';
         AcceptLanguageResolver,
       ],
     }),
-    HelloModule,
   ],
   controllers: [AppController],
   providers: [AppService],
