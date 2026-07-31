@@ -10,6 +10,9 @@ import {
 import * as path from 'path';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { AuthModule } from './auth/auth.module';
+import { RedisModule } from './redis/redis.module';
+import { UsersModule } from './users/users.module';
 
 @Module({
   imports: [
@@ -38,13 +41,15 @@ import { AppService } from './app.service';
       },
       resolvers: [
         { use: QueryResolver, options: ['lang', 'locale'] },
-        new HeaderResolver(['x-custom-lang', 'accept-language']),
+        new HeaderResolver(['x-custom-lang']),
         AcceptLanguageResolver,
       ],
     }),
+    RedisModule,
+    AuthModule,
+    UsersModule,
   ],
   controllers: [AppController],
   providers: [AppService],
 })
 export class AppModule {}
-
