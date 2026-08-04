@@ -87,6 +87,8 @@ export class UsersService {
       }
     }
 
+    // Clear session and invalidate token
+    // session.clear();
     return { message: 'Successfully logged out' };
   }
 
@@ -99,8 +101,11 @@ export class UsersService {
       throw new NotFoundException('User not found');
     }
 
-    const jwtToken = token || this.generateJwtToken(user);
-    return this.buildUserResponse(user, jwtToken);
+    let userToken = token;
+    if (!userToken) {
+      userToken = this.generateJwtToken(user);
+    }
+    return this.buildUserResponse(user, userToken);
   }
 
   private generateJwtToken(user: UserEntity): string {
@@ -109,7 +114,7 @@ export class UsersService {
       email: user.email,
       username: user.username,
     };
-    return this.jwtService.sign(payload);
+    return this.jwtService.sign(payload, { expiresIn: '1h' });
   }
 
   private buildUserResponse(user: UserEntity, token: string): UserResponseDto {
