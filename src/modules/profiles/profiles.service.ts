@@ -27,19 +27,19 @@ export class ProfilesService {
       throw new NotFoundException('User not found');
     }
 
-    let following = false;
+    let isFollowing = false;
     if (currentUserId) {
       const followRecord = await this.followRepository.findOne({
         where: { follower_id: currentUserId, following_id: user.id },
       });
-      following = !!followRecord;
+      isFollowing = !!followRecord;
     }
 
     return {
       username: user.username,
       bio: user.bio,
       image: user.avatar?.url ?? null,
-      following,
+      following: isFollowing,
     };
   }
 

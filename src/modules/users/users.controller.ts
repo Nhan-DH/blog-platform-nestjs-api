@@ -10,6 +10,10 @@ import {
   UploadedFile,
   UseGuards,
   UseInterceptors,
+  ParseFilePipe,
+  MaxFileSizeValidator,
+  FileTypeValidator,
+  Req,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import {
@@ -32,6 +36,7 @@ import { UsersService } from './users.service';
 
 const LOGIN_THROTTLE_TTL_MS = 60000;
 const LOGIN_THROTTLE_LIMIT = 5;
+const MAX_AVATAR_SIZE = 10 * 1024 * 1024; // 10MB
 
 @ApiTags('Users')
 @Controller()
@@ -69,7 +74,11 @@ export class UsersController {
   @Post('users/logout')
   async logout(
     @Headers('authorization') authHeader: string,
+    @Req() req: any,
   ): Promise<{ message: string }> {
+    if (req.session && typeof req.session.destroy === 'function') {
+      req.session.destroy();
+    }
     const token = authHeader
       ? authHeader.replace(/^(Bearer|Token)\s+/i, '')
       : '';
@@ -95,11 +104,19 @@ export class UsersController {
   @ApiConsumes('multipart/form-data')
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard)
-  @UseInterceptors(FileInterceptor('image'))
+  @UseInterceptors(FileInterceptor('image', { limits: { fileSize: MAX_AVATAR_SIZE } }))
   @Put('user')
   async updateUser(
     @CurrentUser('id') userId: string,
-    @UploadedFile() file: Express.Multer.File,
+    @UploadedFile(
+      new ParseFilePipe({
+        validators: [
+          new MaxFileSizeValidator({ maxSize: MAX_AVATAR_SIZE }),
+          new FileTypeValidator({ fileType: /^(image\/jpeg|image\/png|image\/jpg)$/ }),
+        ],
+        fileIsRequired: false,
+      }),
+    ) file: Express.Multer.File,
     @Body() dto: UpdateUserDto,
   ): Promise<UserResponseDto> {
     let avatar: Awaited<ReturnType<AttachmentsService['saveAvatar']>> | undefined;
