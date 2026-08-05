@@ -4,7 +4,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { Repository } from 'typeorm';
 import { v4 as uuidv4 } from 'uuid';
-import { AttachmentEntity } from './entities/attachment.entity';
+import { AttachmentEntity } from './attachments.entity';
 
 @Injectable()
 export class AttachmentsService {

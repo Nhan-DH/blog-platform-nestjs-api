@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AttachmentsModule } from '../attachments/attachments.module';
-import { AuthModule } from '../auth/auth.module';
-import { UserEntity } from './entities/user.entity';
+import { AuthModule } from '../../auth/auth.module';
+import { UserEntity } from './users.entity';
 import { UsersController } from './users.controller';
 import { UsersService } from './users.service';
 

@@ -1,8 +1,8 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { FollowEntity } from '../follows/entities/follow.entity';
-import { UserEntity } from '../users/entities/user.entity';
+import { FollowEntity } from '../follows/follows.entity';
+import { UserEntity } from '../users/users.entity';
 import { ProfileDataDto } from './dto/profile-response.dto';
 
 @Injectable()

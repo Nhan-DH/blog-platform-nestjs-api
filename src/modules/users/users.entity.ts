@@ -7,7 +7,7 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { AttachmentEntity } from '../../attachments/entities/attachment.entity';
+import { AttachmentEntity } from '../attachments/attachments.entity';
 
 @Entity('users')
 export class UserEntity {

@@ -9,13 +9,13 @@ import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
 import * as bcrypt from 'bcrypt';
 import { Repository } from 'typeorm';
-import { AttachmentEntity } from '../attachments/entities/attachment.entity';
-import { RedisService } from '../redis/redis.service';
+import { AttachmentEntity } from '../attachments/attachments.entity';
+import { RedisService } from '../../redis/redis.service';
 import { LoginUserDto } from './dto/login-user.dto';
 import { RegisterUserDto } from './dto/register-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { UserResponseDto } from './dto/user-response.dto';
-import { UserEntity } from './entities/user.entity';
+import { UserEntity } from './users.entity';
 
 interface DecodedToken {
   exp?: number;
