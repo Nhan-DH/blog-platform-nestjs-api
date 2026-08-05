@@ -1,24 +1,27 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsEmail, IsOptional, IsString, MinLength } from 'class-validator';
+import { Transform } from 'class-transformer';
+import { IsOptional, IsString, MinLength } from 'class-validator';
 
 export class UpdateUserDto {
-  @ApiPropertyOptional({ example: 'nhan' })
+  @ApiPropertyOptional({ example: '' })
   @IsOptional()
+  @Transform(({ value }) => (value === '' ? undefined : value))
   @IsString()
   username?: string;
 
-  @ApiPropertyOptional({ example: 'nhan@example.com' })
+  @ApiPropertyOptional({ example: '' })
   @IsOptional()
-  @IsEmail()
-  email?: string;
-
-  @ApiPropertyOptional({ example: 'Backend Developer' })
-  @IsOptional()
+  @Transform(({ value }) => (value === '' ? undefined : value))
   @IsString()
   bio?: string;
 
-  @ApiPropertyOptional({ example: 'newpassword123' })
+  @ApiPropertyOptional({ example: '' })
   @IsOptional()
+  @Transform(({ value }) => (value === '' ? undefined : value))
   @MinLength(6)
   password?: string;
+
+  @ApiPropertyOptional({ type: 'string', format: 'binary', description: 'User avatar image' })
+  @IsOptional()
+  image?: any;
 }

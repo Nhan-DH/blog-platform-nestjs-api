@@ -132,7 +132,6 @@ export class UsersService {
     }
 
     if (dto.username) user.username = dto.username;
-    if (dto.email) user.email = dto.email;
     if (dto.bio !== undefined) user.bio = dto.bio;
     if (dto.password) {
       user.password = await bcrypt.hash(dto.password, 10);
