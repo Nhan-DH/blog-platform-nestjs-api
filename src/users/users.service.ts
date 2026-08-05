@@ -9,9 +9,11 @@ import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
 import * as bcrypt from 'bcrypt';
 import { Repository } from 'typeorm';
+import { AttachmentEntity } from '../attachments/entities/attachment.entity';
 import { RedisService } from '../redis/redis.service';
 import { LoginUserDto } from './dto/login-user.dto';
 import { RegisterUserDto } from './dto/register-user.dto';
+import { UpdateUserDto } from './dto/update-user.dto';
 import { UserResponseDto } from './dto/user-response.dto';
 import { UserEntity } from './entities/user.entity';
 
@@ -47,7 +49,7 @@ export class UsersService {
       email,
       password: hashedPassword,
       bio: null,
-      image: null,
+      avatar_attachment_id: null,
     });
 
     const savedUser = await this.userRepository.save(newUser);
@@ -93,10 +95,13 @@ export class UsersService {
   }
 
   async getCurrentUser(
-    userId: number,
+    userId: string,
     token?: string,
   ): Promise<UserResponseDto> {
-    const user = await this.userRepository.findOne({ where: { id: userId } });
+    const user = await this.userRepository.findOne({
+      where: { id: userId },
+      relations: { avatar: true },
+    });
     if (!user) {
       throw new NotFoundException('User not found');
     }
@@ -106,6 +111,36 @@ export class UsersService {
       userToken = this.generateJwtToken(user);
     }
     return this.buildUserResponse(user, userToken);
+  }
+
+  async updateUser(
+    userId: string,
+    dto: UpdateUserDto,
+    avatar?: AttachmentEntity,
+  ): Promise<UserResponseDto> {
+    const user = await this.userRepository.findOne({
+      where: { id: userId },
+      relations: { avatar: true },
+    });
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    if (avatar) {
+      user.avatar_attachment_id = avatar.id;
+      user.avatar = avatar;
+    }
+
+    if (dto.username) user.username = dto.username;
+    if (dto.email) user.email = dto.email;
+    if (dto.bio !== undefined) user.bio = dto.bio;
+    if (dto.password) {
+      user.password = await bcrypt.hash(dto.password, 10);
+    }
+
+    const savedUser = await this.userRepository.save(user);
+    const token = this.generateJwtToken(savedUser);
+    return this.buildUserResponse(savedUser, token);
   }
 
   private generateJwtToken(user: UserEntity): string {
@@ -124,7 +159,7 @@ export class UsersService {
         token,
         username: user.username,
         bio: user.bio,
-        image: user.image,
+        image: user.avatar?.url ?? null,
       },
     };
   }

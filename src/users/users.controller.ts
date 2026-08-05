@@ -6,20 +6,27 @@ import {
   HttpCode,
   HttpStatus,
   Post,
+  Put,
+  UploadedFile,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import {
   ApiBearerAuth,
+  ApiConsumes,
   ApiOperation,
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
 import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
+import { AttachmentsService } from '../attachments/attachments.service';
 import { CurrentUser } from '../auth/current-user.decorator';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { noCache } from '../common/decorators/no-cache.decorator';
 import { LoginUserDto } from './dto/login-user.dto';
 import { RegisterUserDto } from './dto/register-user.dto';
+import { UpdateUserDto } from './dto/update-user.dto';
 import { UserResponseDto } from './dto/user-response.dto';
 import { UsersService } from './users.service';
 
@@ -29,7 +36,10 @@ const LOGIN_THROTTLE_LIMIT = 5;
 @ApiTags('Users')
 @Controller()
 export class UsersController {
-  constructor(private readonly usersService: UsersService) {}
+  constructor(
+    private readonly usersService: UsersService,
+    private readonly attachmentsService: AttachmentsService,
+  ) {}
 
   @ApiOperation({ summary: 'Register a new user' })
   @ApiResponse({ status: 201, type: UserResponseDto })
@@ -63,7 +73,6 @@ export class UsersController {
     const token = authHeader
       ? authHeader.replace(/^(Bearer|Token)\s+/i, '')
       : '';
-    // session.clear();
     return this.usersService.logout(token);
   }
 
@@ -73,12 +82,30 @@ export class UsersController {
   @noCache()
   @Get('user')
   async getCurrentUser(
-    @CurrentUser('id') userId: number,
+    @CurrentUser('id') userId: string,
     @Headers('authorization') authHeader: string,
   ): Promise<UserResponseDto> {
     const token = authHeader
       ? authHeader.replace(/^(Bearer|Token)\s+/i, '')
       : '';
     return this.usersService.getCurrentUser(userId, token);
+  }
+
+  @ApiOperation({ summary: 'Update current user' })
+  @ApiConsumes('multipart/form-data')
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
+  @UseInterceptors(FileInterceptor('image'))
+  @Put('user')
+  async updateUser(
+    @CurrentUser('id') userId: string,
+    @UploadedFile() file: Express.Multer.File,
+    @Body() dto: UpdateUserDto,
+  ): Promise<UserResponseDto> {
+    let avatar: Awaited<ReturnType<AttachmentsService['saveAvatar']>> | undefined;
+    if (file) {
+      avatar = await this.attachmentsService.saveAvatar(file, userId);
+    }
+    return this.usersService.updateUser(userId, dto, avatar);
   }
 }
