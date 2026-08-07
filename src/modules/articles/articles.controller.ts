@@ -1,0 +1,47 @@
+import { Controller, Post, Body, UseGuards, Get, Put, Delete, Param, Query } from '@nestjs/common';
+import { ArticlesService } from './articles.service';
+import { CreateArticleDto } from './dto/create-article.dto';
+import { JwtAuthGuard } from '../../auth/jwt-auth.guard';
+import { CurrentUser } from '../../auth/current-user.decorator';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+
+@ApiTags('Articles')
+@Controller('api/articles')
+export class ArticlesController {
+  constructor(private readonly articlesService: ArticlesService) {}
+
+  private mapToArticleResponse(article: any, userId?: string) {
+    return {
+      article: {
+        slug: article.slug,
+        title: article.title,
+        description: article.description,
+        body: article.body,
+        tagList: article.tagList,
+        createdAt: article.created_at,
+        updatedAt: article.updated_at,
+        favorited: article.favoritedBy ? article.favoritedBy.some(u => u.id === userId) : false,
+        favoritesCount: article.favoritedBy ? article.favoritedBy.length : 0,
+        author: {
+          username: article.author.username,
+          bio: article.author.bio,
+          image: article.author.avatar ? article.author.avatar.url : null,
+          following: false, // simplified for now
+        },
+      },
+    };
+  }
+
+  @Post()
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
+  async create(
+    @CurrentUser('id') userId: string,
+    @Body('article') createArticleDto: CreateArticleDto,
+  ) {
+    const article = await this.articlesService.create(createArticleDto, userId);
+    // Reload to get relations if needed, or assume service handles it
+    const reloaded = await this.articlesService.findOne(article.slug);
+    return this.mapToArticleResponse(reloaded, userId);
+  }
+}
