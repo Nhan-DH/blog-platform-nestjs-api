@@ -88,4 +88,15 @@ export class ArticlesController {
     const article = await this.articlesService.update(slug, updateArticleDto, userId);
     return this.mapToArticleResponse(article, userId);
   }
+
+  @Delete(':slug')
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
+  async remove(
+    @Param('slug') slug: string,
+    @CurrentUser('id') userId: string,
+  ) {
+    await this.articlesService.remove(slug, userId);
+    return { message: 'Article deleted successfully' };
+  }
 }
