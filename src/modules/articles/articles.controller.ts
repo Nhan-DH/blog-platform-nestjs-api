@@ -2,6 +2,7 @@ import { Controller, Post, Body, UseGuards, Get, Put, Delete, Param, Query } fro
 import { ArticlesService } from './articles.service';
 import { CreateArticleDto } from './dto/create-article.dto';
 import { JwtAuthGuard } from '../../auth/jwt-auth.guard';
+import { OptionalJwtAuthGuard } from '../../auth/optional-jwt-auth.guard';
 import { CurrentUser } from '../../auth/current-user.decorator';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 
@@ -43,5 +44,19 @@ export class ArticlesController {
     // Reload to get relations if needed, or assume service handles it
     const reloaded = await this.articlesService.findOne(article.slug);
     return this.mapToArticleResponse(reloaded, userId);
+  }
+
+  @Get()
+  @ApiBearerAuth()
+  @UseGuards(OptionalJwtAuthGuard)
+  async findAll(
+    @CurrentUser('id') userId: string | undefined,
+    @Query() query: any,
+  ) {
+    const articles = await this.articlesService.findAll(query);
+    return {
+      articles: articles.map(article => this.mapToArticleResponse(article, userId).article),
+      articlesCount: articles.length,
+    };
   }
 }
