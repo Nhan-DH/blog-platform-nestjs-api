@@ -59,6 +59,8 @@ export class ArticlesController {
       articles: articles.map(article => this.mapToArticleResponse(article, userId).article),
       articlesCount: articles.length,
     };
+  }
+
   @Get('feed')
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard)
@@ -71,6 +73,8 @@ export class ArticlesController {
       articles: articles.map(article => this.mapToArticleResponse(article, userId).article),
       articlesCount: articles.length,
     };
+  }
+
   @Get(':slug')
   async findOne(@Param('slug') slug: string) {
     const article = await this.articlesService.findOne(slug);
