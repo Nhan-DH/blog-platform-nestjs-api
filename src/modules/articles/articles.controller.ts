@@ -99,4 +99,26 @@ export class ArticlesController {
     await this.articlesService.remove(slug, userId);
     return { message: 'Article deleted successfully' };
   }
+
+  @Post(':slug/favorite')
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
+  async favorite(
+    @Param('slug') slug: string,
+    @CurrentUser('id') userId: string,
+  ) {
+    const article = await this.articlesService.favorite(slug, userId);
+    return this.mapToArticleResponse(article, userId);
+  }
+
+  @Delete(':slug/favorite')
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
+  async unfavorite(
+    @Param('slug') slug: string,
+    @CurrentUser('id') userId: string,
+  ) {
+    const article = await this.articlesService.unfavorite(slug, userId);
+    return this.mapToArticleResponse(article, userId);
+  }
 }
