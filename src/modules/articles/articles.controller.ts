@@ -58,5 +58,17 @@ export class ArticlesController {
       articles: articles.map(article => this.mapToArticleResponse(article, userId).article),
       articlesCount: articles.length,
     };
+  @Get('feed')
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
+  async getFeed(
+    @CurrentUser('id') userId: string,
+    @Query() query: any,
+  ) {
+    const articles = await this.articlesService.getFeed(userId, query);
+    return {
+      articles: articles.map(article => this.mapToArticleResponse(article, userId).article),
+      articlesCount: articles.length,
+    };
   }
 }
