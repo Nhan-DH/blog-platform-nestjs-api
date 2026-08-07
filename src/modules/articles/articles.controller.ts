@@ -1,6 +1,7 @@
 import { Controller, Post, Body, UseGuards, Get, Put, Delete, Param, Query } from '@nestjs/common';
 import { ArticlesService } from './articles.service';
 import { CreateArticleDto } from './dto/create-article.dto';
+import { UpdateArticleDto } from './dto/update-article.dto';
 import { JwtAuthGuard } from '../../auth/jwt-auth.guard';
 import { OptionalJwtAuthGuard } from '../../auth/optional-jwt-auth.guard';
 import { CurrentUser } from '../../auth/current-user.decorator';
@@ -74,5 +75,17 @@ export class ArticlesController {
   async findOne(@Param('slug') slug: string) {
     const article = await this.articlesService.findOne(slug);
     return this.mapToArticleResponse(article);
+  }
+
+  @Put(':slug')
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
+  async update(
+    @Param('slug') slug: string,
+    @CurrentUser('id') userId: string,
+    @Body('article') updateArticleDto: UpdateArticleDto,
+  ) {
+    const article = await this.articlesService.update(slug, updateArticleDto, userId);
+    return this.mapToArticleResponse(article, userId);
   }
 }
