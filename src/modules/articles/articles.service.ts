@@ -89,7 +89,7 @@ export class ArticlesService {
   async findOne(slug: string): Promise<ArticleEntity> {
     const article = await this.articleRepository.findOne({
       where: { slug },
-      relations: ['author', 'favoritedBy'],
+      relations: { author: true, favoritedBy: true },
     });
 
     if (!article) {
