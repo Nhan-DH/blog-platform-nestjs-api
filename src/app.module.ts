@@ -12,9 +12,11 @@ import {
 import * as path from 'path';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { AttachmentsModule } from './modules/attachments/attachments.module';
 import { AuthModule } from './auth/auth.module';
+import { ProfilesModule } from './modules/profiles/profiles.module';
 import { RedisModule } from './redis/redis.module';
-import { UsersModule } from './users/users.module';
+import { UsersModule } from './modules/users/users.module';
 
 const THROTTLER_TTL_MS = 60000;
 const THROTTLER_LIMIT = 10;
@@ -58,7 +60,9 @@ const THROTTLER_LIMIT = 10;
     }),
     RedisModule,
     AuthModule,
+    AttachmentsModule,
     UsersModule,
+    ProfilesModule,
   ],
   controllers: [AppController],
   providers: [
