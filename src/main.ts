@@ -21,6 +21,15 @@ async function bootstrap() {
     }),
   );
 
+  app.setGlobalPrefix('api');
+
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true,
+      transform: true,
+    }),
+  );
+
   const config = new DocumentBuilder()
     .setTitle('Blog Platform API')
     .setDescription('The Blog Platform API documentation')
