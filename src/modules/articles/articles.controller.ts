@@ -8,7 +8,7 @@ import { CurrentUser } from '../../auth/current-user.decorator';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 
 @ApiTags('Articles')
-@Controller('api/articles')
+@Controller('articles')
 export class ArticlesController {
   constructor(private readonly articlesService: ArticlesService) {}
 
