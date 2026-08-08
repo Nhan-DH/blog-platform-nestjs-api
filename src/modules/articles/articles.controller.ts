@@ -5,7 +5,7 @@ import { UpdateArticleDto } from './dto/update-article.dto';
 import { JwtAuthGuard } from '../../auth/jwt-auth.guard';
 import { OptionalJwtAuthGuard } from '../../auth/optional-jwt-auth.guard';
 import { CurrentUser } from '../../auth/current-user.decorator';
-import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiTags, ApiQuery, ApiBody, ApiOperation } from '@nestjs/swagger';
 
 @ApiTags('Articles')
 @Controller('articles')
@@ -35,21 +35,43 @@ export class ArticlesController {
   }
 
   @Post()
+  @ApiOperation({ summary: 'Create an article' })
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard)
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        article: {
+          type: 'object',
+          properties: {
+            title: { type: 'string' },
+            description: { type: 'string' },
+            body: { type: 'string' },
+            tagList: { type: 'array', items: { type: 'string' } },
+          },
+        },
+      },
+    },
+  })
   async create(
     @CurrentUser('id') userId: string,
     @Body('article') createArticleDto: CreateArticleDto,
   ) {
     const article = await this.articlesService.create(createArticleDto, userId);
-    // Reload to get relations if needed, or assume service handles it
     const reloaded = await this.articlesService.findOne(article.slug);
     return this.mapToArticleResponse(reloaded, userId);
   }
 
   @Get()
+  @ApiOperation({ summary: 'Get recent articles globally' })
   @ApiBearerAuth()
   @UseGuards(OptionalJwtAuthGuard)
+  @ApiQuery({ name: 'tag', required: false, type: String })
+  @ApiQuery({ name: 'author', required: false, type: String })
+  @ApiQuery({ name: 'favorited', required: false, type: String })
+  @ApiQuery({ name: 'limit', required: false, type: Number })
+  @ApiQuery({ name: 'offset', required: false, type: Number })
   async findAll(
     @CurrentUser('id') userId: string | undefined,
     @Query() query: any,
@@ -62,8 +84,11 @@ export class ArticlesController {
   }
 
   @Get('feed')
+  @ApiOperation({ summary: 'Get recent articles from users you follow' })
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard)
+  @ApiQuery({ name: 'limit', required: false, type: Number })
+  @ApiQuery({ name: 'offset', required: false, type: Number })
   async getFeed(
     @CurrentUser('id') userId: string,
     @Query() query: any,
@@ -76,14 +101,31 @@ export class ArticlesController {
   }
 
   @Get(':slug')
+  @ApiOperation({ summary: 'Get an article' })
   async findOne(@Param('slug') slug: string) {
     const article = await this.articlesService.findOne(slug);
     return this.mapToArticleResponse(article);
   }
 
   @Put(':slug')
+  @ApiOperation({ summary: 'Update an article' })
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard)
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        article: {
+          type: 'object',
+          properties: {
+            title: { type: 'string' },
+            description: { type: 'string' },
+            body: { type: 'string' },
+          },
+        },
+      },
+    },
+  })
   async update(
     @Param('slug') slug: string,
     @CurrentUser('id') userId: string,
@@ -94,6 +136,7 @@ export class ArticlesController {
   }
 
   @Delete(':slug')
+  @ApiOperation({ summary: 'Delete an article' })
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard)
   async remove(
@@ -105,6 +148,7 @@ export class ArticlesController {
   }
 
   @Post(':slug/favorite')
+  @ApiOperation({ summary: 'Favorite an article' })
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard)
   async favorite(
@@ -116,6 +160,7 @@ export class ArticlesController {
   }
 
   @Delete(':slug/favorite')
+  @ApiOperation({ summary: 'Unfavorite an article' })
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard)
   async unfavorite(
