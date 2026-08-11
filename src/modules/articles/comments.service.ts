@@ -45,7 +45,7 @@ export class CommentsService {
 
     return this.commentRepository.find({
       where: { article_id: article.id },
-      relations: ['author'],
+      relations: { author: true },
       order: { created_at: 'DESC' },
     });
   }
@@ -58,7 +58,7 @@ export class CommentsService {
 
     const comment = await this.commentRepository.findOne({
       where: { id, article_id: article.id },
-      relations: ['author'],
+      relations: { author: true },
     });
 
     if (!comment) {
