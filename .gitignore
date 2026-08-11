@@ -2,3 +2,5 @@ node_modules
 .env
 dist/
 .sunlint*
+public/uploads/*
+!public/uploads/avatar/.gitkeep
