@@ -10,8 +10,10 @@ import {
   UpdateDateColumn,
   BeforeInsert,
   BeforeUpdate,
+  OneToMany,
 } from 'typeorm';
 import { UserEntity } from '../users/users.entity';
+import { CommentEntity } from './comments.entity';
 import slugify from 'slugify';
 
 @Entity('articles')
@@ -48,6 +50,9 @@ export class ArticleEntity {
     inverseJoinColumn: { name: 'user_id', referencedColumnName: 'id' },
   })
   favoritedBy: UserEntity[];
+
+  @OneToMany(() => CommentEntity, comment => comment.article)
+  comments: CommentEntity[];
 
   @CreateDateColumn()
   created_at: Date;
